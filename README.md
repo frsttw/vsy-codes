@@ -52,3 +52,5 @@ Prefer small, reviewable updates that preserve the examples' public and offline-
 Document user-visible behavior changes next to the example they affect.
 
 Use clear, English commit messages so the project history remains easy to audit.
+
+Keep documentation examples aligned with the tested behavior of each public module.
