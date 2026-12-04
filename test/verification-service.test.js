@@ -2,14 +2,14 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { VerificationService } = require('../examples/verification-service');
 
-test('confirma desafios sem depender de diferenças de caixa ou espaços', () => {
+test('confirms challenges regardless of case or spaces', () => {
   const verification = new VerificationService({ challengeFactory: () => 'a1b2c3' });
   assert.deepEqual(verification.begin(' member-a ', 100), { status: 'pending', challenge: 'A1B2C3' });
   assert.deepEqual(verification.confirm('member-a', ' a1b2c3 ', 200), { verified: true });
   assert.deepEqual(verification.begin('member-a', 300), { status: 'already-verified' });
 });
 
-test('expira desafios e valida o prazo configurado', () => {
+test('expires challenges and validates the configured window', () => {
   const verification = new VerificationService({ challengeFactory: () => 'CODE' });
   verification.begin('member-a', 100);
 
@@ -17,5 +17,5 @@ test('expira desafios e valida o prazo configurado', () => {
     verified: false,
     reason: 'expired'
   });
-  assert.throws(() => verification.confirm('member-b', 'CODE', 200, 0), /prazo/);
+  assert.throws(() => verification.confirm('member-b', 'CODE', 200, 0), /window/);
 });

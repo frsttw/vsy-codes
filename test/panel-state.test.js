@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { PanelState } = require('../examples/panel-state');
 
-test('calcula páginas e limita o acesso à última página', () => {
+test('calculates pages and limits access to the last page', () => {
   const panel = new PanelState(['a', 'b', 'c']);
 
   assert.deepEqual(panel.page(1, 2), {
@@ -15,13 +15,13 @@ test('calcula páginas e limita o acesso à última página', () => {
   assert.deepEqual(panel.page(9, 2).items, ['c']);
 });
 
-test('isola os itens recebidos e devolvidos pelo painel', () => {
+test('isolates items received and returned by the panel', () => {
   const source = [{ name: 'Original' }];
   const panel = new PanelState(source);
-  source[0].name = 'Alterado fora';
+  source[0].name = 'Changed outside';
 
   const page = panel.page();
-  page.items[0].name = 'Alterado na página';
+  page.items[0].name = 'Changed on page';
   assert.equal(panel.page().items[0].name, 'Original');
-  assert.throws(() => new PanelState({}), /lista/);
+  assert.throws(() => new PanelState({}), /array/);
 });

@@ -3,7 +3,7 @@ function normalizeAccount(account = {}) {
   const bank = Number(account.bank ?? 0);
 
   if (!Number.isFinite(wallet) || !Number.isFinite(bank)) {
-    throw new Error('Os saldos precisam ser valores numéricos.');
+    throw new Error('Balances must be numeric values.');
   }
 
   return {
@@ -18,7 +18,7 @@ function normalizeAccount(account = {}) {
 
 function createEconomyRepository(client) {
   if (!client?.query || !client?.transaction) {
-    throw new Error('O cliente de banco precisa expor query e transaction.');
+    throw new Error('The database client must expose query and transaction.');
   }
 
   let writeQueue = Promise.resolve();

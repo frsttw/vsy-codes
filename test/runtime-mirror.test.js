@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { RuntimeMirror } = require('../examples/runtime-mirror');
 
-test('espelha documentos JSON e valida a hidratação', async () => {
+test('mirrors JSON documents and validates hydration', async () => {
   const writes = [];
   const mirror = new RuntimeMirror({
     ensureDirectory: async () => {},

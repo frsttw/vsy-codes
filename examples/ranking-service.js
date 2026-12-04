@@ -1,13 +1,13 @@
 class RankingService {
   constructor({ thresholds = [100, 300, 600, 1_000], cooldownMs = 60_000 } = {}) {
-    thresholds.forEach((threshold) => this.assertPositiveInteger(threshold, 'Cada faixa de XP'));
+    thresholds.forEach((threshold) => this.assertPositiveInteger(threshold, 'Each XP threshold'));
     this.thresholds = [...new Set(thresholds)].sort((first, second) => first - second);
     this.cooldownMs = cooldownMs;
     this.entries = new Map();
   }
 
   awardExperience(userId, amount, now = Date.now()) {
-    this.assertPositiveInteger(amount, 'A quantidade de XP');
+    this.assertPositiveInteger(amount, 'The XP amount');
     const entry = this.getEntry(userId);
 
     if (now - entry.lastAwardAt < this.cooldownMs) {
@@ -27,8 +27,8 @@ class RankingService {
   }
 
   getLeaderboard({ page = 1, perPage = 10 } = {}) {
-    this.assertPositiveInteger(page, 'A página');
-    this.assertPositiveInteger(perPage, 'O tamanho da página');
+    this.assertPositiveInteger(page, 'The page');
+    this.assertPositiveInteger(perPage, 'The page size');
 
     const ranking = [...this.entries.entries()]
       .map(([userId, entry]) => ({ userId, xp: entry.xp, level: this.getLevel(entry.xp) }))
@@ -64,7 +64,7 @@ class RankingService {
 
   assertPositiveInteger(value, label) {
     if (!Number.isInteger(value) || value <= 0) {
-      throw new Error(`${label} deve ser um inteiro positivo.`);
+      throw new Error(`${label} must be a positive integer.`);
     }
   }
 }

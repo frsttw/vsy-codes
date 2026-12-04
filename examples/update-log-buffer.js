@@ -5,12 +5,12 @@ class UpdateLogBuffer {
 
   append({ title, description, createdAt = new Date().toISOString() }) {
     if (!title?.trim() || !description?.trim()) {
-      throw new Error('Título e descrição são obrigatórios.');
+      throw new Error('Title and description are required.');
     }
 
     const timestamp = new Date(createdAt);
     if (Number.isNaN(timestamp.getTime())) {
-      throw new Error('A data do registro é inválida.');
+      throw new Error('The record date is invalid.');
     }
 
     this.entries.push({
@@ -25,7 +25,7 @@ class UpdateLogBuffer {
   }
 
   async flush(publish) {
-    if (typeof publish !== 'function') throw new Error('A função de publicação é obrigatória.');
+    if (typeof publish !== 'function') throw new Error('The publish function is required.');
     if (!this.entries.length) return { published: false, count: 0 };
 
     const batch = this.snapshot();

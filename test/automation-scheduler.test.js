@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { AutomationScheduler } = require('../examples/automation-scheduler');
 
-test('executa apenas trabalhos vencidos', async () => {
+test('runs only due jobs', async () => {
   const scheduler = new AutomationScheduler();
   let executions = 0;
   scheduler.register({ id: 'announcement', intervalMs: 1_000, run: async () => { executions += 1; } });
@@ -12,23 +12,23 @@ test('executa apenas trabalhos vencidos', async () => {
   assert.equal(executions, 1);
 });
 
-test('rejeita referências de tempo inválidas', async () => {
+test('rejects invalid time references', async () => {
   const scheduler = new AutomationScheduler();
 
-  await assert.rejects(() => scheduler.runDue(Number.NaN), /tempo precisa ser um número finito/i);
-  await assert.rejects(() => scheduler.runDue(Number.POSITIVE_INFINITY), /tempo precisa ser um número finito/i);
+  await assert.rejects(() => scheduler.runDue(Number.NaN), /time reference must be a finite number/i);
+  await assert.rejects(() => scheduler.runDue(Number.POSITIVE_INFINITY), /time reference must be a finite number/i);
 });
 
-test('registra uma mensagem quando o trabalho falha com um valor simples', async () => {
+test('records a message when a job fails with a primitive value', async () => {
   const scheduler = new AutomationScheduler();
-  scheduler.register({ id: 'cleanup', intervalMs: 1_000, run: async () => { throw 'indisponível'; } });
+  scheduler.register({ id: 'cleanup', intervalMs: 1_000, run: async () => { throw 'unavailable'; } });
 
   assert.deepEqual(await scheduler.runDue(10_000), [
-    { id: 'cleanup', status: 'failed', error: 'indisponível' },
+    { id: 'cleanup', status: 'failed', error: 'unavailable' },
   ]);
 });
 
-test('remove trabalhos sem manter execuções pendentes', async () => {
+test('removes jobs without leaving pending executions', async () => {
   const scheduler = new AutomationScheduler();
   let executions = 0;
 
@@ -40,29 +40,29 @@ test('remove trabalhos sem manter execuções pendentes', async () => {
   assert.equal(executions, 0);
 });
 
-test('exige um estado booleano ao ativar ou pausar trabalhos', () => {
+test('requires a boolean state when enabling or pausing jobs', () => {
   const scheduler = new AutomationScheduler();
   scheduler.register({ id: 'cleanup', intervalMs: 1_000, run: async () => {} });
 
   scheduler.setEnabled('cleanup', false);
   assert.equal(scheduler.getJob('cleanup').enabled, false);
-  assert.throws(() => scheduler.setEnabled('cleanup', 'false'), /estado do trabalho/);
+  assert.throws(() => scheduler.setEnabled('cleanup', 'false'), /Job state/);
 });
 
-test('rejeita identificadores vazios ou fora do formato esperado', () => {
+test('rejects empty or malformed identifiers', () => {
   const scheduler = new AutomationScheduler();
 
   assert.throws(
     () => scheduler.register({ id: '   ', intervalMs: 1_000, run: async () => {} }),
-    /trabalho precisa/i,
+    /job needs/i,
   );
   assert.throws(
     () => scheduler.register({ id: 42, intervalMs: 1_000, run: async () => {} }),
-    /trabalho precisa/i,
+    /job needs/i,
   );
 });
 
-test('normaliza identificadores antes de armazenar trabalhos', () => {
+test('normalizes identifiers before storing jobs', () => {
   const scheduler = new AutomationScheduler();
 
   scheduler.register({ id: '  cleanup  ', intervalMs: 1_000, run: async () => {} });
@@ -70,16 +70,16 @@ test('normaliza identificadores antes de armazenar trabalhos', () => {
   assert.equal(scheduler.getJob('cleanup').id, 'cleanup');
   assert.throws(
     () => scheduler.register({ id: 'cleanup', intervalMs: 1_000, run: async () => {} }),
-    /já existe/i,
+    /already exists/i,
   );
 });
 
-test('normaliza identificadores ao consultar e remover trabalhos', () => {
+test('normalizes identifiers when looking up and removing jobs', () => {
   const scheduler = new AutomationScheduler();
 
   scheduler.register({ id: 'cleanup', intervalMs: 1_000, run: async () => {} });
 
   assert.equal(scheduler.getJob('  cleanup  ').id, 'cleanup');
   assert.equal(scheduler.unregister('  cleanup  '), true);
-  assert.throws(() => scheduler.getJob('cleanup'), /não encontrado/i);
+  assert.throws(() => scheduler.getJob('cleanup'), /not found/i);
 });

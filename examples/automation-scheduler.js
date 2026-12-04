@@ -5,13 +5,13 @@ class AutomationScheduler {
 
   register({ id, intervalMs, run }) {
     if (typeof id !== 'string' || !id.trim() || !Number.isInteger(intervalMs) || intervalMs <= 0 || typeof run !== 'function') {
-      throw new Error('Um trabalho precisa de id, intervalo positivo e função de execução.');
+      throw new Error('A job needs an id, a positive interval, and a run function.');
     }
 
     const normalizedId = id.trim();
 
     if (this.jobs.has(normalizedId)) {
-      throw new Error('Já existe um trabalho com este id.');
+      throw new Error('A job with this id already exists.');
     }
 
     this.jobs.set(normalizedId, { id: normalizedId, intervalMs, run, nextRunAt: 0, enabled: true });
@@ -19,7 +19,7 @@ class AutomationScheduler {
 
   async runDue(now = Date.now()) {
     if (!Number.isFinite(now)) {
-      throw new Error('A referência de tempo precisa ser um número finito.');
+      throw new Error('The time reference must be a finite number.');
     }
 
     const results = [];
@@ -43,7 +43,7 @@ class AutomationScheduler {
 
   setEnabled(id, enabled) {
     if (typeof enabled !== 'boolean') {
-      throw new Error('O estado do trabalho deve ser booleano.');
+      throw new Error('Job state must be boolean.');
     }
 
     const job = this.getJob(id);
@@ -56,7 +56,7 @@ class AutomationScheduler {
 
   getJob(id) {
     const job = this.jobs.get(normalizeJobId(id));
-    if (!job) throw new Error('Trabalho não encontrado.');
+    if (!job) throw new Error('Job not found.');
     return job;
   }
 }

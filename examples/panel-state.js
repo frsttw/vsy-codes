@@ -1,12 +1,12 @@
 class PanelState {
   constructor(items = []) {
-    if (!Array.isArray(items)) throw new Error('Os itens do painel devem ser uma lista.');
+    if (!Array.isArray(items)) throw new Error('Panel items must be an array.');
     this.items = structuredClone(items);
   }
 
   page(page = 1, perPage = 8) {
     if (!Number.isInteger(page) || page < 1 || !Number.isInteger(perPage) || perPage < 1) {
-      throw new Error('Página e tamanho devem ser inteiros positivos.');
+      throw new Error('Page and page size must be positive integers.');
     }
 
     const totalPages = Math.max(1, Math.ceil(this.items.length / perPage));

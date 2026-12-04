@@ -1,6 +1,6 @@
 class TicketService {
   constructor({ now = () => new Date().toISOString() } = {}) {
-    if (typeof now !== 'function') throw new Error('O relógio precisa ser uma função.');
+    if (typeof now !== 'function') throw new Error('The clock must be a function.');
     this.tickets = new Map();
     this.openTicketByRequester = new Map();
     this.nextId = 1;
@@ -9,12 +9,12 @@ class TicketService {
 
   open({ requesterId, subject, category }) {
     if (!requesterId || !subject?.trim() || !category?.trim()) {
-      throw new Error('Solicitante, assunto e categoria são obrigatórios.');
+      throw new Error('Requester, subject, and category are required.');
     }
 
     const currentTicketId = this.openTicketByRequester.get(requesterId);
     if (currentTicketId) {
-      throw new Error('Já existe um ticket aberto para este solicitante.');
+      throw new Error('An open ticket already exists for this requester.');
     }
 
     const ticket = {
@@ -38,7 +38,7 @@ class TicketService {
     const ticket = this.getOpenTicket(ticketId);
 
     if (!agentId) {
-      throw new Error('O responsável pelo ticket é obrigatório.');
+      throw new Error('The ticket assignee is required.');
     }
 
     ticket.assignedTo = agentId;
@@ -49,7 +49,7 @@ class TicketService {
     const ticket = this.getOpenTicket(ticketId);
 
     if (!closedBy || !reason?.trim()) {
-      throw new Error('Responsável pelo encerramento e motivo são obrigatórios.');
+      throw new Error('The closer and reason are required.');
     }
 
     ticket.status = 'closed';
@@ -70,7 +70,7 @@ class TicketService {
     const ticket = this.tickets.get(ticketId);
 
     if (!ticket) {
-      throw new Error('Ticket não encontrado.');
+      throw new Error('Ticket not found.');
     }
 
     return { ...ticket };
@@ -80,11 +80,11 @@ class TicketService {
     const ticket = this.tickets.get(ticketId);
 
     if (!ticket) {
-      throw new Error('Ticket não encontrado.');
+      throw new Error('Ticket not found.');
     }
 
     if (ticket.status !== 'open') {
-      throw new Error('Este ticket já está encerrado.');
+      throw new Error('This ticket is already closed.');
     }
 
     return ticket;

@@ -3,7 +3,7 @@ const MAX_KEY_LENGTH = 128;
 function normalizeKey(value, label) {
   const key = String(value ?? '').trim();
   if (!key || key.length > MAX_KEY_LENGTH) {
-    throw new Error(`${label} é obrigatório e deve ter até ${MAX_KEY_LENGTH} caracteres.`);
+    throw new Error(`${label} is required and must be at most ${MAX_KEY_LENGTH} characters.`);
   }
   return key;
 }
@@ -19,14 +19,14 @@ class MediaLibrary {
   }
 
   add(collection, item) {
-    const normalizedCollection = normalizeKey(collection, 'A coleção');
-    const id = normalizeKey(item?.id, 'O id do item');
+    const normalizedCollection = normalizeKey(collection, 'The collection');
+    const id = normalizeKey(item?.id, 'The item id');
     const url = String(item?.url ?? '').trim();
-    if (!url) throw new Error('A URL do item é obrigatória.');
+    if (!url) throw new Error('The item URL is required.');
 
     const items = this.itemsByCollection.get(normalizedCollection) ?? [];
     if (items.some((current) => current.id === id)) {
-      throw new Error('Já existe um item com este id na coleção.');
+      throw new Error('An item with this id already exists in the collection.');
     }
 
     items.push({ id, url, label: item.label?.trim() || null });
@@ -34,10 +34,10 @@ class MediaLibrary {
   }
 
   next(collection, scopeId) {
-    const normalizedCollection = normalizeKey(collection, 'A coleção');
-    const normalizedScope = normalizeKey(scopeId, 'O escopo');
+    const normalizedCollection = normalizeKey(collection, 'The collection');
+    const normalizedScope = normalizeKey(scopeId, 'The scope');
     const items = this.itemsByCollection.get(normalizedCollection) ?? [];
-    if (!items.length) throw new Error('A coleção não possui itens.');
+    if (!items.length) throw new Error('The collection has no items.');
 
     const key = createRotationKey(normalizedCollection, normalizedScope);
     const previousId = this.lastItemByScope.get(key);
@@ -55,7 +55,7 @@ class MediaLibrary {
       .replace(/^-+|-+$/g, '')
       .toLowerCase();
 
-    return sanitized === '.' || sanitized === '..' || !sanitized ? 'arquivo' : sanitized;
+    return sanitized === '.' || sanitized === '..' || !sanitized ? 'file' : sanitized;
   }
 }
 

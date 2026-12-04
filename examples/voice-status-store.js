@@ -30,11 +30,11 @@ class VoiceStatusStore {
     const normalizedChannel = String(channel ?? '').trim();
     const key = createStatusKey(normalizedScope, normalizedChannel);
     if (!key) {
-      throw new Error('O escopo e o canal são obrigatórios.');
+      throw new Error('The scope and channel are required.');
     }
 
     const normalized = normalizeStatus(status);
-    if (!normalized) throw new Error('O status precisa ter entre 1 e 500 caracteres.');
+    if (!normalized) throw new Error('Status must be between 1 and 500 characters.');
 
     this.statuses.set(key, { scope: normalizedScope, channel: normalizedChannel, status: normalized });
     return this.get(scope, channel);

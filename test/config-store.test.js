@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { ConfigStore, normalizeScopeId } = require('../examples/config-store');
 
-test('mantém cópias isoladas para cada escopo', () => {
+test('keeps isolated copies for each scope', () => {
   const store = new ConfigStore({ enabled: true, nested: { level: 1 } });
   const initial = store.get(' community-a ');
   initial.nested.level = 9;
@@ -15,14 +15,14 @@ test('mantém cópias isoladas para cada escopo', () => {
   assert.equal(store.get('community-b').enabled, true);
 });
 
-test('normaliza e valida identificadores de escopo', () => {
+test('normalizes and validates scope identifiers', () => {
   const store = new ConfigStore();
   assert.equal(normalizeScopeId('  community-a  '), 'community-a');
-  assert.throws(() => store.get(''), /identificador do escopo/);
-  assert.throws(() => store.remove('x'.repeat(129)), /identificador do escopo/);
+  assert.throws(() => store.get(''), /scope identifier/);
+  assert.throws(() => store.remove('x'.repeat(129)), /scope identifier/);
 });
 
-test('restaura um escopo para a configuração padrão sem compartilhar referências', () => {
+test('resets a scope to the default configuration without sharing references', () => {
   const store = new ConfigStore({ enabled: true, nested: { level: 1 } });
   store.update('community-a', { enabled: false });
 

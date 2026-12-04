@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { createEconomyRepository } = require('../examples/economy-repository');
 
-test('serializa gravações e importa somente uma base vazia', async () => {
+test('serializes writes and imports only an empty database', async () => {
   const calls = [];
   const client = {
     query: async (...args) => { calls.push(args); },

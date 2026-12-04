@@ -11,11 +11,11 @@ class PremiumShopService {
 
     for (const item of items) {
       if (!item?.id || !item?.name || !Number.isInteger(item.price) || item.price <= 0) {
-        throw new Error('Cada item precisa de id, nome e preço inteiro positivo.');
+        throw new Error('Each item must have an id, name, and positive integer price.');
       }
 
       if (nextCatalog.has(item.id)) {
-        throw new Error('O catálogo não pode conter ids duplicados.');
+        throw new Error('The catalog cannot contain duplicate ids.');
       }
 
       nextCatalog.set(item.id, { ...item, benefits: [...(item.benefits ?? [])] });
@@ -35,9 +35,9 @@ class PremiumShopService {
 
   async purchaseRole({ userId, itemId, grantRole, revokeRole }) {
     const item = this.catalog.get(itemId);
-    if (!item) throw new Error('Item não encontrado no catálogo.');
+    if (!item) throw new Error('Item not found in the catalog.');
     if (typeof grantRole !== 'function' || typeof revokeRole !== 'function') {
-      throw new Error('Os adaptadores de cargo são obrigatórios.');
+      throw new Error('Role adapters are required.');
     }
 
     this.charge(userId, item.price);
@@ -51,17 +51,17 @@ class PremiumShopService {
       return { transactionId: transaction.id, item: { ...item }, balance: this.getBalance(userId) };
     } catch (error) {
       await this.rollback(transaction, { revoke: granted ? () => revokeRole(item.roleKey) : null });
-      throw new Error(`Não foi possível concluir a compra: ${error.message}`);
+      throw new Error(`Could not complete the purchase: ${error.message}`);
     }
   }
 
   async purchaseCustomRole({ userId, name, color, price, createRole, deleteRole }) {
     this.assertPositiveAmount(price);
     if (!name?.trim() || !/^#[0-9a-f]{6}$/i.test(color ?? '')) {
-      throw new Error('Nome e cor hexadecimal válida são obrigatórios.');
+      throw new Error('A name and valid hexadecimal color are required.');
     }
     if (typeof createRole !== 'function' || typeof deleteRole !== 'function') {
-      throw new Error('Os adaptadores de cargo personalizado são obrigatórios.');
+      throw new Error('Custom role adapters are required.');
     }
 
     this.charge(userId, price);
@@ -70,14 +70,14 @@ class PremiumShopService {
 
     try {
       role = await createRole({ name: name.trim(), color: color.toUpperCase() });
-      if (!role?.id) throw new Error('O cargo criado não possui identificador.');
+      if (!role?.id) throw new Error('The created role has no identifier.');
 
       transaction.roleId = role.id;
       transaction.status = 'completed';
       return { transactionId: transaction.id, roleId: role.id, balance: this.getBalance(userId) };
     } catch (error) {
       await this.rollback(transaction, { revoke: role ? () => deleteRole(role.id) : null });
-      throw new Error(`Não foi possível concluir o cargo personalizado: ${error.message}`);
+      throw new Error(`Could not complete the custom role: ${error.message}`);
     }
   }
 
@@ -124,13 +124,13 @@ class PremiumShopService {
   }
 
   charge(userId, amount) {
-    if (this.getBalance(userId) < amount) throw new Error('Saldo insuficiente.');
+    if (this.getBalance(userId) < amount) throw new Error('Insufficient balance.');
     this.balances.set(userId, this.getBalance(userId) - amount);
   }
 
   assertPositiveAmount(amount) {
     if (!Number.isInteger(amount) || amount <= 0) {
-      throw new Error('O preço deve ser um inteiro positivo.');
+      throw new Error('The price must be a positive integer.');
     }
   }
 }

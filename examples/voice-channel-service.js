@@ -4,9 +4,9 @@ class VoiceChannelService {
     this.nextId = 1;
   }
 
-  create(ownerId, { name = 'Sala temporária', userLimit = 0 } = {}) {
-    if (!ownerId) throw new Error('O proprietário do canal é obrigatório.');
-    if (!Number.isInteger(userLimit) || userLimit < 0) throw new Error('O limite de usuários é inválido.');
+  create(ownerId, { name = 'Temporary room', userLimit = 0 } = {}) {
+    if (!ownerId) throw new Error('The channel owner is required.');
+    if (!Number.isInteger(userLimit) || userLimit < 0) throw new Error('The user limit is invalid.');
 
     const channel = {
       id: `VC-${this.nextId++}`,
@@ -22,11 +22,11 @@ class VoiceChannelService {
   join(channelId, memberId) {
     const channel = this.getChannel(channelId);
 
-    if (!memberId) throw new Error('O membro é obrigatório.');
+    if (!memberId) throw new Error('The member is required.');
     if (channel.members.has(memberId)) return this.serialize(channel);
 
     if (channel.userLimit && channel.members.size >= channel.userLimit) {
-      throw new Error('O canal atingiu o limite de usuários.');
+      throw new Error('The channel has reached its user limit.');
     }
 
     channel.members.add(memberId);
@@ -35,8 +35,8 @@ class VoiceChannelService {
 
   rename(channelId, requesterId, name) {
     const channel = this.getChannel(channelId);
-    if (channel.ownerId !== requesterId) throw new Error('Apenas o proprietário pode renomear o canal.');
-    if (!name?.trim()) throw new Error('O nome do canal é obrigatório.');
+    if (channel.ownerId !== requesterId) throw new Error('Only the owner can rename the channel.');
+    if (!name?.trim()) throw new Error('The channel name is required.');
 
     channel.name = name.trim();
     return this.serialize(channel);
@@ -56,7 +56,7 @@ class VoiceChannelService {
 
   getChannel(channelId) {
     const channel = this.channels.get(channelId);
-    if (!channel) throw new Error('Canal não encontrado.');
+    if (!channel) throw new Error('Channel not found.');
     return channel;
   }
 

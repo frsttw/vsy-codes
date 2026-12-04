@@ -2,7 +2,7 @@ const GROWTH_TIME_MS = 9_000;
 
 function getCrashDuration(crashPoint) {
   const point = Number(crashPoint);
-  if (!Number.isFinite(point) || point < 1) throw new Error('Ponto de explosão inválido.');
+  if (!Number.isFinite(point) || point < 1) throw new Error('Invalid crash point.');
   return Math.max(0, Math.log(point) * GROWTH_TIME_MS);
 }
 
@@ -22,8 +22,8 @@ function parseBet(value) {
 
 class CrashGame {
   constructor({ bet, crashPoint, startedAt = Date.now() }) {
-    if (!Number.isInteger(bet) || bet <= 0) throw new Error('Aposta inválida.');
-    if (!Number.isFinite(crashPoint) || crashPoint < 1) throw new Error('Ponto de explosão inválido.');
+    if (!Number.isInteger(bet) || bet <= 0) throw new Error('Invalid bet.');
+    if (!Number.isFinite(crashPoint) || crashPoint < 1) throw new Error('Invalid crash point.');
 
     this.bet = bet;
     this.crashPoint = crashPoint;
@@ -46,10 +46,10 @@ class CrashGame {
   }
 
   cashout(timestamp = Date.now()) {
-    if (this.status !== 'running') throw new Error('A rodada já foi encerrada.');
+    if (this.status !== 'running') throw new Error('The round has already ended.');
     if (timestamp >= this.crashAt) {
       this.status = 'crashed';
-      throw new Error('A rodada explodiu antes do saque.');
+      throw new Error('The round crashed before cashout.');
     }
 
     const multiplier = getMultiplierAt({ startedAt: this.startedAt, timestamp, crashPoint: this.crashPoint });

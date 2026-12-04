@@ -3,7 +3,7 @@ const MAX_SCOPE_ID_LENGTH = 128;
 function normalizeScopeId(scopeId) {
   const normalized = String(scopeId ?? '').trim();
   if (!normalized || normalized.length > MAX_SCOPE_ID_LENGTH) {
-    throw new Error('O identificador do escopo é obrigatório e deve ter até 128 caracteres.');
+    throw new Error('The scope identifier is required and must be at most 128 characters.');
   }
   return normalized;
 }
@@ -25,7 +25,7 @@ class ConfigStore {
 
   update(scopeId, patch) {
     if (!patch || Array.isArray(patch) || typeof patch !== 'object') {
-      throw new Error('A atualização deve ser um objeto.');
+      throw new Error('The update must be an object.');
     }
 
     const key = normalizeScopeId(scopeId);

@@ -2,13 +2,13 @@ const { randomBytes } = require('node:crypto');
 
 function normalizeUserId(userId) {
   const value = String(userId ?? '').trim();
-  if (!value) throw new Error('O usuário é obrigatório.');
+  if (!value) throw new Error('The user is required.');
   return value;
 }
 
 class VerificationService {
   constructor({ challengeFactory = () => randomBytes(4).toString('hex').toUpperCase() } = {}) {
-    if (typeof challengeFactory !== 'function') throw new Error('A fábrica de desafios é obrigatória.');
+    if (typeof challengeFactory !== 'function') throw new Error('The challenge factory is required.');
     this.pending = new Map();
     this.verified = new Set();
     this.challengeFactory = challengeFactory;
@@ -19,7 +19,7 @@ class VerificationService {
     if (this.verified.has(id)) return { status: 'already-verified' };
 
     const challenge = String(this.challengeFactory()).trim().toUpperCase();
-    if (!challenge) throw new Error('O desafio gerado é inválido.');
+    if (!challenge) throw new Error('The generated challenge is invalid.');
     this.pending.set(id, { challenge, createdAt: now });
     return { status: 'pending', challenge };
   }
@@ -27,7 +27,7 @@ class VerificationService {
   confirm(userId, answer, now = Date.now(), expiresInMs = 300_000) {
     const id = normalizeUserId(userId);
     if (!Number.isFinite(expiresInMs) || expiresInMs <= 0) {
-      throw new Error('O prazo de confirmação deve ser positivo.');
+      throw new Error('The confirmation window must be positive.');
     }
 
     const pending = this.pending.get(id);

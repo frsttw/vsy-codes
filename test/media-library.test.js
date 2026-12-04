@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { MediaLibrary, createRotationKey } = require('../examples/media-library');
 
-test('mantém rotações separadas quando as chaves possuem separadores', () => {
+test('keeps rotations separate when keys contain separators', () => {
   const library = new MediaLibrary();
   library.add('collection:a', { id: 'one', url: 'https://example.test/one.png' });
   library.add('collection:a', { id: 'two', url: 'https://example.test/two.png' });
@@ -14,17 +14,17 @@ test('mantém rotações separadas quando as chaves possuem separadores', () => 
   assert.notEqual(first.id, second.id);
 });
 
-test('valida coleção, escopo e identificador de mídia', () => {
+test('validates the collection, scope, and media identifier', () => {
   const library = new MediaLibrary();
-  assert.throws(() => library.add('', { id: 'one', url: 'https://example.test/one.png' }), /coleção/);
-  assert.throws(() => library.add('gallery', { id: '', url: 'https://example.test/one.png' }), /id do item/);
-  assert.throws(() => library.next('gallery', ''), /escopo/);
+  assert.throws(() => library.add('', { id: 'one', url: 'https://example.test/one.png' }), /collection/);
+  assert.throws(() => library.add('gallery', { id: '', url: 'https://example.test/one.png' }), /item id/);
+  assert.throws(() => library.next('gallery', ''), /scope/);
 });
 
-test('gera um nome seguro quando o título não possui caracteres aproveitáveis', () => {
+test('generates a safe name when the title has no usable characters', () => {
   const library = new MediaLibrary();
 
-  assert.equal(library.sanitizeFileName('***'), 'arquivo');
-  assert.equal(library.sanitizeFileName('..'), 'arquivo');
-  assert.equal(library.sanitizeFileName('Café pronto.png'), 'cafe-pronto.png');
+  assert.equal(library.sanitizeFileName('***'), 'file');
+  assert.equal(library.sanitizeFileName('..'), 'file');
+  assert.equal(library.sanitizeFileName('Coffee ready.png'), 'coffee-ready.png');
 });

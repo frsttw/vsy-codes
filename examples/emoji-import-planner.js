@@ -60,7 +60,7 @@ function reserveName(baseName, usedNames) {
     }
   }
 
-  throw new Error('Não foi possível reservar outro nome de emoji.');
+  throw new Error('Could not reserve another emoji name.');
 }
 
 function reserveSequentialName(prefix, startAt, usedNames) {
@@ -75,7 +75,7 @@ function reserveSequentialName(prefix, startAt, usedNames) {
     sequence += 1;
   }
 
-  throw new Error('Não foi possível reservar outro nome sequencial.');
+  throw new Error('Could not reserve another sequential name.');
 }
 
 function extractCandidates(messages) {
@@ -106,7 +106,7 @@ function extractCandidates(messages) {
       add({
         kind: 'image',
         sourceKey: `image:${attachment.id ?? attachment.name}`,
-        suggestedName: path.basename(attachment.name ?? 'imagem', path.extname(attachment.name ?? '')),
+        suggestedName: path.basename(attachment.name ?? 'image', path.extname(attachment.name ?? '')),
         animated: attachment.contentType?.startsWith('image/gif') || /\.gif$/i.test(attachment.name ?? '')
       });
     }

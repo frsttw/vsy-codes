@@ -7,7 +7,7 @@ const {
   planEmojiImport
 } = require('../examples/emoji-import-planner');
 
-test('reconhece apenas imagens suportadas e remove fontes duplicadas', () => {
+test('recognizes only supported images and removes duplicate sources', () => {
   const messages = [{
     content: '<:rose:source-a> <:rose:source-a> <a:spin:source-b>',
     attachments: [
@@ -21,7 +21,7 @@ test('reconhece apenas imagens suportadas e remove fontes duplicadas', () => {
   assert.deepEqual(extractCandidates(messages).map(item => item.suggestedName), ['rose', 'spin', 'Black Rose']);
 });
 
-test('gera nomes organizados sem colisões', () => {
+test('generates organized names without collisions', () => {
   assert.equal(normalizePrefix(' Black Emojis! '), 'black_emojis');
   assert.equal(normalizePrefix('x'), null);
 

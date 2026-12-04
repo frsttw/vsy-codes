@@ -2,150 +2,150 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { buildVerificationMessage } = require('../examples/verification-panel');
 
-test('anexa um único banner local ao painel', () => {
-  const message = buildVerificationMessage({ description: 'Escolha seu cargo.' }, 'assets/verify-banner.png');
+test('attaches one local banner to the panel', () => {
+  const message = buildVerificationMessage({ description: 'Choose your role.' }, 'assets/verify-banner.png');
   assert.equal(message.attachments.length, 1);
   assert.deepEqual(message.attachments[0], { path: 'assets/verify-banner.png', name: 'verify-banner.png' });
 });
 
-test('usa descrição padrão quando o painel está vazio', () => {
-  assert.equal(buildVerificationMessage({}, 'banner.png').embeds[0].description, 'Escolha uma opção.');
+test('uses the default description when the panel is empty', () => {
+  assert.equal(buildVerificationMessage({}, 'banner.png').embeds[0].description, 'Choose an option.');
 });
 
-test('rejeita caminho de banner vazio', () => {
-  assert.throws(() => buildVerificationMessage({}, '  '), /caminho do banner/i);
+test('rejects an empty banner path', () => {
+  assert.throws(() => buildVerificationMessage({}, '  '), /banner path/i);
 });
 
-test('normaliza espaços no caminho do banner', () => {
+test('normalizes spaces in the banner path', () => {
   assert.equal(buildVerificationMessage({}, '  assets/banner.png  ').attachments[0].path, 'assets/banner.png');
 });
 
-test('rejeita painel que não seja objeto', () => {
-  assert.throws(() => buildVerificationMessage([], 'banner.png'), /painel de verificação/i);
+test('rejects a panel that is not an object', () => {
+  assert.throws(() => buildVerificationMessage([], 'banner.png'), /verification panel/i);
 });
 
-test('rejeita descrição acima do limite', () => {
+test('rejects description above the limit', () => {
   assert.throws(
     () => buildVerificationMessage({ description: 'x'.repeat(4_097) }, 'banner.png'),
-    /4\.096 caracteres/i,
+    /4,096 characters/i,
   );
 });
 
-test('rejeita endereço remoto como banner', () => {
+test('rejects a remote address as a banner', () => {
   assert.throws(
     () => buildVerificationMessage({}, 'https://example.test/banner.png'),
-    /caminho local/i,
+    /local path/i,
   );
   assert.throws(
     () => buildVerificationMessage({}, 'data:image/png;base64,AAAA'),
-    /caminho local/i,
+    /local path/i,
   );
 });
 
-test('rejeita URI de arquivo como banner', () => {
+test('rejects a file URI as a banner', () => {
   assert.throws(
     () => buildVerificationMessage({}, 'file:///assets/banner.png'),
-    /caminho local/i,
+    /local path/i,
   );
 });
 
-test('rejeita URI file sem diferenciar maiúsculas', () => {
+test('rejects a file URI regardless of case', () => {
   assert.throws(
     () => buildVerificationMessage({}, 'FILE:///assets/banner.png'),
-    /caminho local/i,
+    /local path/i,
   );
 });
 
-test('aceita caminho absoluto do Windows', () => {
+test('accepts an absolute Windows path', () => {
   assert.equal(buildVerificationMessage({}, 'C:\\assets\\banner.png').attachments[0].path, 'C:\\assets\\banner.png');
 });
 
-test('rejeita caracteres de controle no caminho', () => {
+test('rejects control characters in the path', () => {
   assert.throws(
     () => buildVerificationMessage({}, 'assets/banner\u0000.png'),
-    /caracteres inválidos/i,
+    /invalid characters/i,
   );
 });
 
-test('aceita somente arquivo PNG como banner', () => {
+test('accepts only a PNG file as the banner', () => {
   assert.equal(buildVerificationMessage({}, 'assets/BANNER.PNG').attachments[0].path, 'assets/BANNER.PNG');
-  assert.throws(() => buildVerificationMessage({}, 'assets/banner.jpg'), /arquivo PNG/i);
+  assert.throws(() => buildVerificationMessage({}, 'assets/banner.jpg'), /PNG file/i);
 });
 
-test('rejeita travessia de diretórios no caminho', () => {
+test('rejects directory traversal in the path', () => {
   assert.throws(
     () => buildVerificationMessage({}, 'assets/../private/banner.png'),
-    /diretório permitido/i,
+    /allowed directory/i,
   );
 });
 
-test('rejeita curingas no caminho do banner', () => {
+test('rejects wildcards in the banner path', () => {
   assert.throws(
     () => buildVerificationMessage({}, 'assets/*.png'),
-    /usar curingas/i,
+    /use wildcards/i,
   );
 });
 
-test('rejeita caracteres reservados no nome do banner', () => {
+test('rejects reserved characters in the banner name', () => {
   assert.throws(
     () => buildVerificationMessage({}, 'assets/banner|extra.png'),
-    /caracteres inválidos/i,
+    /invalid characters/i,
   );
   assert.throws(
     () => buildVerificationMessage({}, 'C:\\assets\\banner<extra>.png'),
-    /caracteres inválidos/i,
+    /invalid characters/i,
   );
 });
 
-test('rejeita segmento terminado com ponto ou espaço', () => {
+test('rejects segments ending with a period or space', () => {
   assert.throws(
-    () => buildVerificationMessage({}, 'assets/pasta./banner.png'),
-    /terminar com ponto ou espaço/i,
+    () => buildVerificationMessage({}, 'assets/folder./banner.png'),
+    /end with a period or space/i,
   );
   assert.throws(
-    () => buildVerificationMessage({}, 'assets/pasta /banner.png'),
-    /terminar com ponto ou espaço/i,
+    () => buildVerificationMessage({}, 'assets/folder /banner.png'),
+    /end with a period or space/i,
   );
 });
 
-test('rejeita dois-pontos em caminho relativo', () => {
+test('rejects a colon in a relative path', () => {
   assert.throws(
     () => buildVerificationMessage({}, 'assets/banner:extra.png'),
-    /caracteres inválidos/i,
+    /invalid characters/i,
   );
 });
 
-test('rejeita caminho relativo de unidade do Windows', () => {
+test('rejects a relative Windows drive path', () => {
   assert.throws(
     () => buildVerificationMessage({}, 'C:banner.png'),
-    /caminho local/i,
+    /local path/i,
   );
 });
 
-test('rejeita caminho de rede para o banner', () => {
+test('rejects a network path for the banner', () => {
   assert.throws(
-    () => buildVerificationMessage({}, '\\\\servidor\\compartilhamento\\banner.png'),
-    /caminho de rede/i,
+    () => buildVerificationMessage({}, '\\\\server\\share\\banner.png'),
+    /network path/i,
   );
 });
 
-test('rejeita caminho de rede com barras normais', () => {
+test('rejects a network path with regular slashes', () => {
   assert.throws(
-    () => buildVerificationMessage({}, '/servidor/banner.png'),
-    /caminho de rede/i,
+    () => buildVerificationMessage({}, '/server/banner.png'),
+    /network path/i,
   );
 });
 
-test('rejeita caminho absoluto Unix', () => {
+test('rejects absolute path Unix', () => {
   assert.throws(
     () => buildVerificationMessage({}, '/opt/assets/banner.png'),
-    /caminho de rede/i,
+    /network path/i,
   );
 });
 
-test('rejeita caminho de banner acima do limite', () => {
+test('rejects a banner path above the limit', () => {
   assert.throws(
     () => buildVerificationMessage({}, `${'a'.repeat(257)}.png`),
-    /até 260 caracteres/i,
+    /at most 260 characters/i,
   );
 });

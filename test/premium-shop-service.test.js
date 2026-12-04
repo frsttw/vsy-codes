@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { PremiumShopService } = require('../examples/premium-shop-service');
 
-test('cobra e entrega um cargo premium', async () => {
+test('charges for and grants a premium role', async () => {
   const shop = new PremiumShopService();
   shop.setCatalog([{ id: 'gold', name: 'Gold', roleKey: 'gold-role', price: 200, benefits: ['XP extra'] }]);
   shop.credit('ana', 300);
@@ -19,7 +19,7 @@ test('cobra e entrega um cargo premium', async () => {
   assert.equal(result.balance, 100);
 });
 
-test('estorna a compra quando a entrega do cargo falha', async () => {
+test('rolls back the purchase when role delivery fails', async () => {
   const shop = new PremiumShopService();
   shop.setCatalog([{ id: 'gold', name: 'Gold', roleKey: 'gold-role', price: 200 }]);
   shop.credit('ana', 300);
@@ -28,16 +28,16 @@ test('estorna a compra quando a entrega do cargo falha', async () => {
     shop.purchaseRole({
       userId: 'ana',
       itemId: 'gold',
-      grantRole: async () => { throw new Error('Sem permissão'); },
+      grantRole: async () => { throw new Error('No permission'); },
       revokeRole: async () => {},
     }),
-    /Não foi possível concluir/
+    /Could not complete/
   );
 
   assert.equal(shop.getBalance('ana'), 300);
 });
 
-test('recupera compras pendentes usando a chave do cargo', async () => {
+test('recovers pending purchases using the role key', async () => {
   const shop = new PremiumShopService();
   shop.setCatalog([{ id: 'gold', name: 'Gold', roleKey: 'gold-role', price: 200 }]);
   shop.credit('ana', 300);

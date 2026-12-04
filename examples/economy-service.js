@@ -23,7 +23,7 @@ class EconomyService {
     this.assertPositiveAmount(amount);
 
     if (account.wallet < amount) {
-      throw new Error('Saldo insuficiente na carteira.');
+      throw new Error('Insufficient wallet balance.');
     }
 
     account.wallet -= amount;
@@ -36,7 +36,7 @@ class EconomyService {
     this.assertPositiveAmount(amount);
 
     if (account.bank < amount) {
-      throw new Error('Saldo insuficiente no banco.');
+      throw new Error('Insufficient bank balance.');
     }
 
     account.bank -= amount;
@@ -46,7 +46,7 @@ class EconomyService {
 
   transfer(fromUserId, toUserId, amount) {
     if (fromUserId === toUserId) {
-      throw new Error('Não é possível transferir para a mesma conta.');
+      throw new Error('Cannot transfer to the same account.');
     }
 
     const sender = this.getAccount(fromUserId);
@@ -54,7 +54,7 @@ class EconomyService {
     this.assertPositiveAmount(amount);
 
     if (sender.wallet < amount) {
-      throw new Error('Saldo insuficiente para a transferência.');
+      throw new Error('Insufficient balance for the transfer.');
     }
 
     sender.wallet -= amount;
@@ -85,17 +85,17 @@ class EconomyService {
     const account = this.getAccount(userId);
 
     if (!item?.id || !item?.name) {
-      throw new Error('O item precisa de id e nome.');
+      throw new Error('The item must have an id and name.');
     }
 
     this.assertPositiveAmount(item.price);
 
     if (account.wallet < item.price) {
-      throw new Error('Saldo insuficiente para comprar este item.');
+      throw new Error('Insufficient balance to buy this item.');
     }
 
     if (account.inventory.some((ownedItem) => ownedItem.id === item.id)) {
-      throw new Error('Este item já pertence ao usuário.');
+      throw new Error('This item already belongs to the user.');
     }
 
     account.wallet -= item.price;
@@ -122,7 +122,7 @@ class EconomyService {
 
   assertPositiveAmount(amount) {
     if (!Number.isInteger(amount) || amount <= 0) {
-      throw new Error('O valor deve ser um inteiro positivo.');
+      throw new Error('The amount must be a positive integer.');
     }
   }
 }
