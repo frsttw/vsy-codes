@@ -60,3 +60,5 @@ Review documentation changes together with the related tests before publishing.
 Keep the README concise so contributors can verify the project workflow quickly.
 
 Confirm the documented commands still match the current package scripts after each update.
+
+Keep examples short enough to review alongside their corresponding tests.
