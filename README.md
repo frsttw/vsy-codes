@@ -64,3 +64,5 @@ Confirm the documented commands still match the current package scripts after ea
 Keep examples short enough to review alongside their corresponding tests.
 
 Prefer focused documentation edits that are easy to verify in a single review.
+
+Keep each example description specific enough to guide a quick manual check.
