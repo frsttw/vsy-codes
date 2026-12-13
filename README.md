@@ -65,4 +65,6 @@ Keep examples short enough to review alongside their corresponding tests.
 
 Prefer focused documentation edits that are easy to verify in a single review.
 
+Link new public examples from the feature list so they remain discoverable.
+
 Keep each example description specific enough to guide a quick manual check.
