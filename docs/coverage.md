@@ -34,3 +34,5 @@ Keep test fixtures local and deterministic so validation does not depend on exte
 Reviewers can reproduce the documented coverage with a clean checkout and one `npm test` command.
 
 The examples are safe to inspect and run with local test data only.
+
+When coverage changes, update this table and its validation notes in the same commit.
