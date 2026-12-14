@@ -67,4 +67,6 @@ Prefer focused documentation edits that are easy to verify in a single review.
 
 Link new public examples from the feature list so they remain discoverable.
 
+Use the same naming conventions in links and filenames to keep navigation predictable.
+
 Keep each example description specific enough to guide a quick manual check.
