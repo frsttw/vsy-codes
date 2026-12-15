@@ -69,4 +69,6 @@ Link new public examples from the feature list so they remain discoverable.
 
 Use the same naming conventions in links and filenames to keep navigation predictable.
 
+Keep feature-list links pointed at files that exist in the repository.
+
 Keep each example description specific enough to guide a quick manual check.
