@@ -72,3 +72,5 @@ Use the same naming conventions in links and filenames to keep navigation predic
 Keep feature-list links pointed at files that exist in the repository.
 
 Keep each example description specific enough to guide a quick manual check.
+
+Keep feature links synchronized with filenames so navigation remains reliable.
