@@ -74,3 +74,5 @@ Keep feature-list links pointed at files that exist in the repository.
 Keep each example description specific enough to guide a quick manual check.
 
 Keep feature links synchronized with filenames so navigation remains reliable.
+
+Review linked examples after renaming files to prevent stale references.
