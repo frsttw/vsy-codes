@@ -78,3 +78,5 @@ Keep feature links synchronized with filenames so navigation remains reliable.
 Review linked examples after renaming files to prevent stale references.
 
 Check referenced paths during reviews so documentation stays usable.
+
+Prefer repository-relative paths when documenting examples for portable reviews.
