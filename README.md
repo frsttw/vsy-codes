@@ -82,3 +82,5 @@ Check referenced paths during reviews so documentation stays usable.
 Prefer repository-relative paths when documenting examples for portable reviews.
 
 Keep documented paths stable so examples remain easy to run from a fresh checkout.
+
+Verify repository-relative paths against the current tree before publishing updates.
