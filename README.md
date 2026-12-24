@@ -86,3 +86,5 @@ Keep documented paths stable so examples remain easy to run from a fresh checkou
 Verify repository-relative paths against the current tree before publishing updates.
 
 Use paths that remain valid when the repository is opened from another machine.
+
+Keep examples independent of local drive letters and user-specific directories.
