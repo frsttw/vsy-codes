@@ -19,6 +19,26 @@ test('rejects invalid time references', async () => {
   await assert.rejects(() => scheduler.runDue(Number.POSITIVE_INFINITY), /time reference must be a finite number/i);
 });
 
+test('does not overlap executions of the same job', async () => {
+  const scheduler = new AutomationScheduler();
+  let release;
+  let executions = 0;
+  const pending = new Promise((resolve) => { release = resolve; });
+
+  scheduler.register({ id: 'cleanup', intervalMs: 1_000, run: async () => {
+    executions += 1;
+    await pending;
+  } });
+
+  const firstRun = scheduler.runDue(10_000);
+  assert.deepEqual(await scheduler.runDue(10_000), []);
+  release();
+  assert.deepEqual(await firstRun, [{ id: 'cleanup', status: 'completed' }]);
+  assert.equal(executions, 1);
+  assert.deepEqual(await scheduler.runDue(11_000), [{ id: 'cleanup', status: 'completed' }]);
+  assert.equal(executions, 2);
+});
+
 test('records a message when a job fails with a primitive value', async () => {
   const scheduler = new AutomationScheduler();
   scheduler.register({ id: 'cleanup', intervalMs: 1_000, run: async () => { throw 'unavailable'; } });

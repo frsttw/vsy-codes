@@ -14,7 +14,7 @@ class AutomationScheduler {
       throw new Error('A job with this id already exists.');
     }
 
-    this.jobs.set(normalizedId, { id: normalizedId, intervalMs, run, nextRunAt: 0, enabled: true });
+    this.jobs.set(normalizedId, { id: normalizedId, intervalMs, run, nextRunAt: 0, enabled: true, running: false });
   }
 
   async runDue(now = Date.now()) {
@@ -25,8 +25,9 @@ class AutomationScheduler {
     const results = [];
 
     for (const job of this.jobs.values()) {
-      if (!job.enabled || now < job.nextRunAt) continue;
+      if (!job.enabled || job.running || now < job.nextRunAt) continue;
 
+      job.running = true;
       try {
         await job.run();
         job.nextRunAt = now + job.intervalMs;
@@ -35,6 +36,8 @@ class AutomationScheduler {
         job.nextRunAt = now + job.intervalMs;
         const message = error instanceof Error ? error.message : String(error);
         results.push({ id: job.id, status: 'failed', error: message });
+      } finally {
+        job.running = false;
       }
     }
 
