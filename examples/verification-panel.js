@@ -45,4 +45,9 @@ function buildVerificationMessage(panel, bannerPath) {
   };
 }
 
-module.exports = { buildVerificationMessage };
+function buildVerificationEdit(panel, bannerPath) {
+  const { embeds, attachments: files } = buildVerificationMessage(panel, bannerPath);
+  return { embeds, attachments: [], files };
+}
+
+module.exports = { buildVerificationMessage, buildVerificationEdit };

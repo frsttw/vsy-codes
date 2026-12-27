@@ -1,6 +1,15 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { buildVerificationMessage } = require('../examples/verification-panel');
+const { buildVerificationMessage, buildVerificationEdit } = require('../examples/verification-panel');
+
+test('replaces existing attachments with a single banner when editing', () => {
+  const edit = buildVerificationEdit({ description: 'Choose your role.' }, 'assets/banner.png');
+
+  assert.deepEqual(edit.attachments, []);
+  assert.deepEqual(edit.files, [{ path: 'assets/banner.png', name: 'verify-banner.png' }]);
+  assert.equal(edit.embeds.length, 1);
+  assert.equal(edit.embeds[0].image, undefined);
+});
 
 test('attaches one local banner to the panel', () => {
   const message = buildVerificationMessage({ description: 'Choose your role.' }, 'assets/verify-banner.png');
