@@ -23,6 +23,17 @@ test('grants the daily reward once per period', () => {
   assert.equal(economy.snapshot('ana').wallet, 50);
 });
 
+test('keeps inventory items isolated from snapshot mutations', () => {
+  const economy = new EconomyService();
+  economy.credit('member', 100);
+  const snapshot = economy.buyItem('member', { id: 'badge', name: 'Badge', price: 25 });
+
+  snapshot.inventory[0].name = 'Changed';
+  snapshot.inventory.push({ id: 'extra', name: 'Extra' });
+
+  assert.deepEqual(economy.snapshot('member').inventory, [{ id: 'badge', name: 'Badge' }]);
+});
+
 test('grants the first daily reward at the start of the clock', () => {
   const economy = new EconomyService({ dailyReward: 50, dailyCooldownMs: 1_000 });
 

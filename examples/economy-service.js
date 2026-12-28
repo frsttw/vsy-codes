@@ -115,7 +115,7 @@ class EconomyService {
     return {
       wallet: account.wallet,
       bank: account.bank,
-      inventory: [...account.inventory],
+      inventory: account.inventory.map((item) => ({ ...item })),
       lastDailyAt: account.lastDailyAt,
     };
   }
