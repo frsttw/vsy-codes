@@ -48,6 +48,19 @@ test('records a message when a job fails with a primitive value', async () => {
   ]);
 });
 
+test('retries failed jobs only after the next interval', async () => {
+  const scheduler = new AutomationScheduler();
+  let attempts = 0;
+  scheduler.register({ id: 'cleanup', intervalMs: 1_000, run: async () => {
+    if (++attempts === 1) throw new Error('Unavailable');
+  } });
+
+  assert.deepEqual(await scheduler.runDue(10_000), [{ id: 'cleanup', status: 'failed', error: 'Unavailable' }]);
+  assert.deepEqual(await scheduler.runDue(10_999), []);
+  assert.deepEqual(await scheduler.runDue(11_000), [{ id: 'cleanup', status: 'completed' }]);
+  assert.equal(attempts, 2);
+});
+
 test('removes jobs without leaving pending executions', async () => {
   const scheduler = new AutomationScheduler();
   let executions = 0;
