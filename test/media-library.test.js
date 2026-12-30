@@ -28,3 +28,12 @@ test('generates a safe name when the title has no usable characters', () => {
   assert.equal(library.sanitizeFileName('..'), 'file');
   assert.equal(library.sanitizeFileName('Coffee ready.png'), 'coffee-ready.png');
 });
+
+test('avoids reserved Windows names and trailing periods', () => {
+  const library = new MediaLibrary();
+
+  assert.equal(library.sanitizeFileName('CON.png'), '_con.png');
+  assert.equal(library.sanitizeFileName('LPT1'), '_lpt1');
+  assert.equal(library.sanitizeFileName('photo.png...'), 'photo.png');
+  assert.equal(library.sanitizeFileName('console.png'), 'console.png');
+});

@@ -53,9 +53,13 @@ class MediaLibrary {
       .replace(/[\u0300-\u036f]/g, '')
       .replace(/[^a-zA-Z0-9._-]+/g, '-')
       .replace(/^-+|-+$/g, '')
+      .replace(/\.+$/g, '')
       .toLowerCase();
 
-    return sanitized === '.' || sanitized === '..' || !sanitized ? 'file' : sanitized;
+    if (!sanitized) return 'file';
+    return /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(sanitized)
+      ? `_${sanitized}`
+      : sanitized;
   }
 }
 
