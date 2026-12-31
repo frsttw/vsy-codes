@@ -67,6 +67,10 @@ class EconomyService {
   }
 
   claimDaily(userId, now = Date.now()) {
+    if (!Number.isSafeInteger(now) || now < 0) {
+      throw new Error('The time reference must be a non-negative safe integer.');
+    }
+
     const account = this.getAccount(userId);
     const availableAt = account.lastDailyAt === null
       ? now

@@ -40,3 +40,14 @@ test('grants the first daily reward at the start of the clock', () => {
   assert.equal(economy.claimDaily('ana', 0).claimed, true);
   assert.equal(economy.claimDaily('ana', 500).claimed, false);
 });
+
+test('rejects invalid daily timestamps without granting a reward', () => {
+  const economy = new EconomyService({ dailyReward: 50 });
+
+  for (const now of [Number.NaN, Number.POSITIVE_INFINITY, -1, 0.5]) {
+    assert.throws(() => economy.claimDaily('member', now), /time reference/i);
+  }
+
+  assert.equal(economy.snapshot('member').wallet, 0);
+  assert.equal(economy.claimDaily('member', 0).claimed, true);
+});
