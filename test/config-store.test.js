@@ -31,3 +31,15 @@ test('resets a scope to the default configuration without sharing references', (
 
   assert.deepEqual(store.get('community-a'), { enabled: true, nested: { level: 1 } });
 });
+
+test('copies nested updates before storing them', () => {
+  const store = new ConfigStore({ nested: { level: 1 } });
+  const patch = { nested: { level: 2 } };
+  const updated = store.update('community-a', patch);
+
+  patch.nested.level = 3;
+  updated.nested.level = 4;
+
+  assert.equal(store.get('community-a').nested.level, 2);
+  assert.equal(store.get('community-b').nested.level, 1);
+});
