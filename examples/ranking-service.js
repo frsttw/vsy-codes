@@ -8,6 +8,9 @@ class RankingService {
 
   awardExperience(userId, amount, now = Date.now()) {
     this.assertPositiveInteger(amount, 'The XP amount');
+    if (!Number.isSafeInteger(now) || now < 0) {
+      throw new Error('The time reference must be a non-negative safe integer.');
+    }
     const entry = this.getEntry(userId);
 
     if (now - entry.lastAwardAt < this.cooldownMs) {

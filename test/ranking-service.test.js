@@ -18,6 +18,17 @@ test('respects the XP cooldown', () => {
   assert.equal(ranking.awardExperience('ana', 10, 10_500).awarded, false);
 });
 
+test('rejects invalid timestamps without awarding XP', () => {
+  const ranking = new RankingService({ cooldownMs: 1_000 });
+
+  for (const now of [Number.NaN, Number.POSITIVE_INFINITY, -1, 0.5]) {
+    assert.throws(() => ranking.awardExperience('member', 10, now), /time reference/i);
+  }
+
+  assert.equal(ranking.getLeaderboard().total, 0);
+  assert.equal(ranking.awardExperience('member', 10, 0).awarded, true);
+});
+
 test('normalizes XP thresholds without duplicating levels', () => {
   const ranking = new RankingService({ thresholds: [30, 10, 30], cooldownMs: 0 });
 
